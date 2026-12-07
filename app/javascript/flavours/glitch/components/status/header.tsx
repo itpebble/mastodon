@@ -11,6 +11,7 @@ import { useAccount } from '@/flavours/glitch/hooks/useAccount';
 import { useCurrentAccountId } from '@/flavours/glitch/hooks/useAccountId';
 import { languages } from '@/flavours/glitch/initial_state';
 import type { AccountStatusShape } from '@/flavours/glitch/models/status';
+import { useAppSelector } from '@/flavours/glitch/store';
 
 import { Avatar } from '../avatar';
 import { Badge } from '../badge';
@@ -54,7 +55,19 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
   const handleId = useId();
   const accountLinkProps = accountStatusLinkProps(account);
 
-  const language = languages?.find((lang) => lang[0] === status.language);
+  const languageIcon = useAppSelector(
+    (state) =>
+      state.local_settings.getIn(['status_icons', 'language']) as boolean,
+  );
+  const visibilityIcon = useAppSelector(
+    (state) =>
+      state.local_settings.getIn(['status_icons', 'visibility']) as boolean,
+  );
+
+  let language;
+  if (languageIcon) {
+    language = languages?.find((lang) => lang[0] === status.language);
+  }
 
   return (
     <header className={classNames(className, classes.root)}>
@@ -102,7 +115,7 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
             {language[0].toUpperCase()}
           </span>
         )}
-        <VisibilityIcon visibility={status.visibility} />
+        {visibilityIcon && <VisibilityIcon visibility={status.visibility} />}
       </div>
     </header>
   );
