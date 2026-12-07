@@ -65,6 +65,7 @@ export const connectTimelineStream = (timelineId, channelName, params = {}, opti
 
     // @ts-expect-error
     let pollingId;
+    let disconnected = false;
 
     /**
      * @param {FallbackFunction} fallback
@@ -72,12 +73,14 @@ export const connectTimelineStream = (timelineId, channelName, params = {}, opti
 
     const useFallback = async fallback => {
       await fallback(dispatch, getState);
+      if (!disconnected) return;
       // eslint-disable-next-line react-hooks/rules-of-hooks -- this is not a react hook
       pollingId = setTimeout(() => useFallback(fallback), 20000 + randomUpTo(20000));
     };
 
     return {
       onConnect() {
+        disconnected = false;
         dispatch(connectTimeline(timelineId));
 
         // @ts-expect-error
@@ -92,7 +95,14 @@ export const connectTimelineStream = (timelineId, channelName, params = {}, opti
       },
 
       onDisconnect() {
+        disconnected = true;
         dispatch(disconnectTimeline({ timeline: timelineId }));
+
+        // @ts-expect-error
+        if (pollingId) {
+          // @ts-ignore
+          clearTimeout(pollingId); pollingId = null;
+        }
 
         if (options.fallback) {
           // @ts-expect-error
