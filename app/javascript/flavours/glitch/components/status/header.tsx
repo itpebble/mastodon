@@ -20,6 +20,7 @@ import { Icon } from '../icon';
 import { RelativeTimestamp } from '../relative_timestamp';
 import { Skeleton } from '../skeleton';
 import { Tooltip } from '../tooltip';
+import { VisibilityIcon } from '../visibility_icon';
 
 import classes from './header.module.scss';
 import { LocalOnlyIcon } from './local_only_icon';
@@ -35,6 +36,7 @@ interface StatusHeaderProps {
     | 'visibility'
     | 'mentions'
     | 'local_only'
+    | 'language'
   >;
   className?: string;
   featured?: boolean;
@@ -90,6 +92,13 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
           }
         />
       )}
+
+      <div className={classes.icons}>
+        {status.language && (
+          <span aria-hidden='true'>{status.language.toUpperCase()}</span>
+        )}
+        <VisibilityIcon visibility={status.visibility} />
+      </div>
     </header>
   );
 };
