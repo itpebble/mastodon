@@ -430,26 +430,31 @@ export function useTextForScreenReader({
 }) {
   const intl = useIntl();
   const status = useExpandedStatus(statusId);
+  const spoilerText = status?.translation?.spoiler_text ?? status?.spoiler_text ?? '';
+  const contentHtml = status?.translation?.contentHtml ?? status?.contentHtml ?? '';
+  const isHidden = !!status?.hidden;
+
+  const contentText = useMemo(() => {
+    if (isHidden) {
+      return spoilerText;
+    }
+    let textOut = '';
+    for (const paragraph of domParser
+      .parseFromString(contentHtml, 'text/html')
+      .querySelectorAll('p')) {
+      const text = paragraph.textContent.trim();
+      if (text) {
+        textOut += ` ${text}`;
+      }
+    }
+    return textOut;
+  }, [contentHtml, isHidden, spoilerText]);
+
   return useMemo(() => {
     if (!status) {
       return '';
     }
     const displayName = status.account.display_name;
-
-    const spoilerText = status.translation?.spoiler_text ?? status.spoiler_text;
-    const contentHtml = status.translation?.contentHtml ?? status.contentHtml;
-    let contentText = spoilerText;
-    if (!status.hidden) {
-      contentText = '';
-      for (const paragraph of domParser
-        .parseFromString(contentHtml, 'text/html')
-        .querySelectorAll('p')) {
-        const text = paragraph.textContent.trim();
-        if (text) {
-          contentText += ` ${text}`;
-        }
-      }
-    }
 
     const values = [
       isQuote ? intl.formatMessage(screenReaderMessages.quote_noun) : undefined,
@@ -473,7 +478,7 @@ export function useTextForScreenReader({
     ].filter((val) => !!val);
 
     return values.join(', ');
-  }, [intl, isQuote, reblogAcct, status]);
+  }, [contentText, intl, isQuote, reblogAcct, status]);
 }
 
 export function useHandlersForStatus(
