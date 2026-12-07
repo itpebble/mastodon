@@ -56,7 +56,9 @@ export const StatusContent: React.FC<
         setCollapsed(true);
       }
     });
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+    };
   }, [collapsed, collapsible, language, onReadMore]);
 
   const htmlHandlers = useHandlersForStatus(status);

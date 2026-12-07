@@ -119,7 +119,9 @@ const StatusImageContent: React.FC<
         setWidth(imgRef.current.offsetWidth);
       }
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, []);
   let sizes = '';
   if (width > 0) {

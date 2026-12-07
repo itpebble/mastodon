@@ -64,7 +64,9 @@ interface Props {
 }
 export const AnimatedNumber: React.FC<Props> = ({ value, obfuscate }) => {
   const [previousValue, setPreviousValue] = useState(value);
-  const handleRest = useCallback(() => setPreviousValue(value), [value]);
+  const handleRest = useCallback(() => {
+    setPreviousValue(value);
+  }, [value]);
 
   if (reduceMotion) {
     return obfuscate ? (

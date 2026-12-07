@@ -441,8 +441,10 @@ export function useTextForScreenReader({
 }) {
   const intl = useIntl();
   const status = useExpandedStatus(statusId);
-  const spoilerText = status?.translation?.spoiler_text ?? status?.spoiler_text ?? '';
-  const contentHtml = status?.translation?.contentHtml ?? status?.contentHtml ?? '';
+  const spoilerText =
+    status?.translation?.spoiler_text ?? status?.spoiler_text ?? '';
+  const contentHtml =
+    status?.translation?.contentHtml ?? status?.contentHtml ?? '';
   const isHidden = !!status?.hidden;
 
   const contentText = useMemo(() => {

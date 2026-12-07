@@ -84,6 +84,7 @@ export const Status: React.FC<StatusProps> = memo((props) =>
     <VisibleStatus {...props} />
   ),
 );
+Status.displayName = 'Status';
 
 const HiddenStatus: React.FC<
   Pick<StatusProps, 'id' | 'muted' | 'unfocusable' | 'contextType' | 'variant'>
