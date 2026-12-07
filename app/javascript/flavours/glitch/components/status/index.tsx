@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { memo, useCallback, useId, useMemo, useState } from 'react';
 
 import classNames from 'classnames';
 
@@ -6,6 +6,7 @@ import type { Merge } from 'type-fest';
 
 import { showStatsInFeed } from '@/flavours/glitch/initial_state';
 import type { ExpandedStatusShape } from '@/flavours/glitch/models/status';
+import { selectStatusFilters } from '@/flavours/glitch/selectors/filters';
 import { selectStatusLoadingState } from '@/flavours/glitch/selectors/statuses';
 import { createAppSelector, useAppSelector } from '@/flavours/glitch/store';
 
@@ -77,7 +78,60 @@ const selectStatusReblog = createAppSelector(
   },
 );
 
-export const Status: React.FC<StatusProps> = ({
+export const Status: React.FC<StatusProps> = memo((props) =>
+  props.hidden ? (
+    <HiddenStatus
+      id={props.id}
+      muted={props.muted}
+      unfocusable={props.unfocusable}
+      contextType={props.contextType}
+      variant={props.variant}
+    />
+  ) : (
+    <VisibleStatus {...props} />
+  ),
+);
+
+const HiddenStatus: React.FC<
+  Pick<StatusProps, 'id' | 'muted' | 'unfocusable' | 'contextType' | 'variant'>
+> = ({
+  id,
+  muted,
+  unfocusable,
+  contextType,
+  variant = contextToVariant(contextType),
+}) => {
+  const { status } = useAppSelector((state) =>
+    selectStatusReblog(state, { statusId: id, contextType }),
+  );
+  const { filterAction } = useAppSelector((state) =>
+    selectStatusFilters(state, { contextType, statusId: status?.id }),
+  );
+
+  if (!status) {
+    return null;
+  }
+
+  const isHidden =
+    filterAction === 'warn' ||
+    filterAction === 'hide' ||
+    (!!status.spoiler_text && status.hidden);
+
+  return (
+    <article
+      className={classNames(!muted && 'focusable')}
+      tabIndex={muted || unfocusable ? undefined : -1}
+      data-id={id}
+      data-variant={variant}
+    >
+      <span>{status.account.display_name || status.account.username}</span>
+      {status.spoiler_text && <span>{status.spoiler_text}</span>}
+      {!isHidden && <span>{status.content}</span>}
+    </article>
+  );
+};
+
+const VisibleStatus: React.FC<StatusProps> = ({
   id,
   muted,
   skipPrepend,
@@ -85,7 +139,6 @@ export const Status: React.FC<StatusProps> = ({
   contextType,
   featured,
   isQuotedPost,
-  hidden,
   showActions = true,
   children,
   withCounters = showStatsInFeed ?? true,
@@ -141,6 +194,16 @@ export const Status: React.FC<StatusProps> = ({
     [],
   );
 
+  const contextValue = useMemo(
+    () => ({
+      id,
+      contextType,
+      variant,
+      registerHotkeyCallback: registerHotkey,
+    }),
+    [id, contextType, variant, registerHotkey],
+  );
+
   if (!status) {
     return null; // loading state
   }
@@ -159,28 +222,8 @@ export const Status: React.FC<StatusProps> = ({
     (!showDespiteFilter && isFiltered) ||
     (!!status.spoiler_text && status.hidden);
 
-  if (hidden) {
-    return (
-      <StatusHotkeys
-        {...hotkeysProps}
-        className={classNames(!muted && 'focusable')}
-      >
-        <span>{status.account.display_name || status.account.username}</span>
-        {status.spoiler_text && <span>{status.spoiler_text}</span>}
-        {!isHidden && <span>{status.content}</span>}
-      </StatusHotkeys>
-    );
-  }
-
   return (
-    <StatusContext.Provider
-      value={{
-        id,
-        contextType,
-        variant,
-        registerHotkeyCallback: registerHotkey,
-      }}
-    >
+    <StatusContext.Provider value={contextValue}>
       <StatusHotkeys
         {...hotkeysProps}
         onClick={onOpenClick}
