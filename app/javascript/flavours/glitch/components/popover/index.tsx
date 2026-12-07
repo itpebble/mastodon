@@ -108,8 +108,10 @@ export interface PopoverChildProps {
   'data-popover-escaped'?: boolean;
 }
 
-export const Popover: React.FC<PopoverProps> = ({
-  isOpen,
+export const Popover: React.FC<PopoverProps> = (props) =>
+  props.isOpen ? <PopoverInner {...props} /> : null;
+
+const PopoverInner: React.FC<PopoverProps> = ({
   onClose,
   reference,
   popoverElement,
@@ -187,15 +189,11 @@ export const Popover: React.FC<PopoverProps> = ({
     (e) => {
       onClose(e);
     },
-    { enabled: isOpen && closeOnClickOutside },
+    { enabled: closeOnClickOutside },
   );
 
   // Close when pressing Escape
   useEffect(() => {
-    if (!isOpen) {
-      return () => null;
-    }
-
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -208,11 +206,7 @@ export const Popover: React.FC<PopoverProps> = ({
     return () => {
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) {
-    return null;
-  }
+  }, [onClose]);
 
   const props: PopoverChildProps = {
     style: floatingStyles,

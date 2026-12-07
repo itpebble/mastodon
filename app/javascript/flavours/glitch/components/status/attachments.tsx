@@ -142,7 +142,7 @@ const MediaAttachments: React.FC<{
   });
   const { contextType, registerHotkeyCallback } = useStatusContext();
   const mediaFilters = useAppSelector((state) =>
-    selectMediaFilters(state, { statusId, contextType }),
+    selectMediaFilters(state, statusId, contextType),
   );
   const pictureInPicture = useAppSelector((state) =>
     selectPictureInPicture(state, statusId),
