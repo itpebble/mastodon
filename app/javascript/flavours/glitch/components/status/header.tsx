@@ -9,6 +9,7 @@ import { PushPinIcon } from '@phosphor-icons/react';
 
 import { useAccount } from '@/flavours/glitch/hooks/useAccount';
 import { useCurrentAccountId } from '@/flavours/glitch/hooks/useAccountId';
+import { languages } from '@/flavours/glitch/initial_state';
 import type { AccountStatusShape } from '@/flavours/glitch/models/status';
 
 import { Avatar } from '../avatar';
@@ -53,6 +54,8 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
   const handleId = useId();
   const accountLinkProps = accountStatusLinkProps(account);
 
+  const language = languages?.find((lang) => lang[0] === status.language);
+
   return (
     <header className={classNames(className, classes.root)}>
       <Link
@@ -94,8 +97,10 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
       )}
 
       <div className={classes.icons}>
-        {status.language && (
-          <span aria-hidden='true'>{status.language.toUpperCase()}</span>
+        {language && (
+          <span title={`${language[2]} (${language[1]})`} aria-hidden='true'>
+            {language[0].toUpperCase()}
+          </span>
         )}
         <VisibilityIcon visibility={status.visibility} />
       </div>
