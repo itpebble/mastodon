@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
@@ -64,10 +64,12 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
       state.local_settings.getIn(['status_icons', 'visibility']) as boolean,
   );
 
-  let language;
-  if (languageIcon) {
-    language = languages?.find((lang) => lang[0] === status.language);
-  }
+  const language = useMemo(() => {
+    if (languageIcon) {
+      return languages?.find((lang) => lang[0] === status.language);
+    }
+    return;
+  }, [languageIcon, status.language]);
 
   return (
     <header className={classNames(className, classes.root)}>
