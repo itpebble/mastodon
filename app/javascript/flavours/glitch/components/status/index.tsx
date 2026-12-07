@@ -52,15 +52,7 @@ type StatusProps = Merge<
 >;
 
 const selectStatusReblog = createAppSelector(
-  [
-    (
-      state,
-      {
-        statusId,
-        contextType,
-      }: { statusId?: string | null; contextType?: StatusContextType },
-    ) => selectStatusLoadingState(state, { statusId, contextType }),
-  ],
+  [selectStatusLoadingState],
   ({ status, state }) => {
     if (!status) {
       return { state };
@@ -102,10 +94,10 @@ const HiddenStatus: React.FC<
   variant = contextToVariant(contextType),
 }) => {
   const { status } = useAppSelector((state) =>
-    selectStatusReblog(state, { statusId: id, contextType }),
+    selectStatusReblog(state, id, contextType),
   );
   const { filterAction } = useAppSelector((state) =>
-    selectStatusFilters(state, { contextType, statusId: status?.id }),
+    selectStatusFilters(state, status?.id, contextType),
   );
 
   if (!status) {
@@ -151,7 +143,7 @@ const VisibleStatus: React.FC<StatusProps> = ({
 }) => {
   // Select data from store
   const { status, parent } = useAppSelector((state) =>
-    selectStatusReblog(state, { statusId: id, contextType }),
+    selectStatusReblog(state, id, contextType),
   );
   const statusId = status?.id;
 
