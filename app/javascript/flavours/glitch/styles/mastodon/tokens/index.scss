@@ -45,6 +45,10 @@ html:not([data-color-scheme]) {
   &[data-theme-color='classic'] {
     @include dark.base-classic;
   }
+
+  &[data-theme-color='cafe'] {
+    @include dark.base-cafe;
+  }
 }
 
 [data-color-scheme='light'] {
@@ -72,5 +76,9 @@ html:not([data-color-scheme]) {
 
   &[data-theme-color='classic'] {
     @include light.base-classic;
+  }
+
+  &[data-theme-color='cafe'] {
+    @include light.base-cafe;
   }
 }

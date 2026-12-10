@@ -114,6 +114,29 @@
   }
 }
 
+@mixin base-cafe {
+	--base-color-bg: var(--color-cafe-50);
+	--base-color-bg-desktop: var(--color-cafe-50);
+	--base-color-bg-accent: var(--color-cafe-orange-dark);
+	--color-bg-primary: var(--color-cafe-10);
+
+	--base-color-fg-on-accent: var(--color-cafe-10);
+	--base-color-fg-accent: var(--color-cafe-orange-dark);
+
+	--color-border-primary: #d1908833;
+	--color-bg-secondary: #f2eaea;
+	--base-color-fg: var(--color-grey-900);
+	--base-color-danger: var(--color-red-700);
+	--base-highlight-strength: 8%;
+  
+	@include utils.high-contrast {
+	  --base-color-bg-accent: var(--color-cafe-orange-dark);
+	}
+
+
+
+  }
+
 @mixin tokens {
   /* TEXT TOKENS */
 

@@ -1785,6 +1785,7 @@ en:
     dark: Dark
     light: Light
   color_theme:
+    cafe: Cafe
     classic: Classic
     cyan: Cyan
     indigo: Indigo
