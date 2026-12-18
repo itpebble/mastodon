@@ -27,12 +27,12 @@ html {
 
 // make emojis larger, enlarge on hover
 ._comp_status__root {
-  overflow-y: clip;
+  overflow: clip;
 }
 
-._comp_status__contentWrapper,
+._comp_status__contentWrapper:not(._comp_conceal__active),
 ._comp_status_content__root {
-  overflow: clip visible !important;
+  overflow: visible !important;
 }
 
 ._comp_status_content__root .emojione {
@@ -41,6 +41,8 @@ html {
   min-width: var(--emoji-size);
   width: auto !important;
   margin: -0.2ex 0 0.2ex;
+  position: relative;
+  z-index: 1;
 }
 
 .no-reduce-motion {
@@ -234,5 +236,23 @@ html {
     &:hover {
       transform: scale(3);
     }
+  }
+}
+
+// about page styling tweaks
+.about__meta,
+.about__section > .about__section__title {
+  border-radius: var(--radius-4);
+}
+
+.about__section.active {
+  > .about__section__title {
+    border-top-left-radius: var(--radius-4);
+    border-top-right-radius: var(--radius-4);
+  }
+
+  > .about__section__body {
+    border-bottom-left-radius: var(--radius-4);
+    border-bottom-right-radius: var(--radius-4);
   }
 }
